@@ -1,0 +1,53 @@
+$ reconcileql demo
+Wrote demo.duckdb with 6,000 orders (seed 7).
+Try
+  reconcileql diff examples/finance_revenue.sql examples/dashboard_revenue.sql --db demo.duckdb --money
+
+$ reconcileql diff examples/finance_revenue.sql examples/dashboard_revenue.sql --db demo.duckdb --money
+ReconcileQL
+
+  A  examples/finance_revenue.sql             $670,365.82
+  B  examples/dashboard_revenue.sql           $668,435.41
+     gap (B minus A)                           -$1,930.41
+
+Causes, largest first (share of all movement)
+  1  join fan-out                     +$56,542.33    49.2%  143 order_id value(s)
+  2  time zone or date boundary       -$38,579.09    33.5%  103 order_id value(s)
+  3  NULL handling                    -$19,893.65    17.3%  60 order_id value(s)
+     explained                         -$1,930.41   100.0%
+
+  The causes pull in opposite directions. The gap of -$1,930.41 hides $115,015.07 of movement.
+
+join fan-out, top 3 of 143
+  order_id 846  +$1,338.48  key reaches the aggregate 2 times on side B but has 1 source row(s). payments has up to 2 rows per join key in INNER JOIN payments AS p ON p.order_id = o.order_id
+      rows on side B=2, rows on side A=1, source rows=1
+  order_id 2418  +$1,267.57  key reaches the aggregate 2 times on side B but has 1 source row(s). payments has up to 2 rows per join key in INNER JOIN payments AS p ON p.order_id = o.order_id
+      rows on side B=2, rows on side A=1, source rows=1
+  order_id 156  +$1,037.17  key reaches the aggregate 2 times on side B but has 1 source row(s). payments has up to 2 rows per join key in INNER JOIN payments AS p ON p.order_id = o.order_id
+      rows on side B=2, rows on side A=1, source rows=1
+
+time zone or date boundary, top 3 of 103
+  order_id 5113  -$1,176.60  `o.created_at BETWEEN '2026-03-01' AND '2026-03-31'` is false on side B
+      o.status=paid, o.created_at=2026-03-31 19:28:00
+  order_id 465  -$1,024.75  `o.created_at BETWEEN '2026-03-01' AND '2026-03-31'` is false on side B
+      o.status=paid, o.created_at=2026-03-31 23:52:01
+  order_id 1266  -$1,009.70  `o.created_at BETWEEN '2026-03-01' AND '2026-03-31'` is false on side B
+      o.status=paid, o.created_at=2026-03-31 23:46:00
+
+NULL handling, top 3 of 60
+  order_id 2356  -$920.81  `o.status <> 'cancelled'` is NULL on side B, so the row is dropped
+      o.status=NULL, o.created_at=2026-03-26 18:52:34
+  order_id 4505  -$868.51  `o.status <> 'cancelled'` is NULL on side B, so the row is dropped
+      o.status=NULL, o.created_at=2026-03-09 06:06:17
+  order_id 820  -$827.14  `o.status <> 'cancelled'` is NULL on side B, so the row is dropped
+      o.status=NULL, o.created_at=2026-03-07 18:26:53
+
+SQL differences
+  only in A   WHERE COALESCE(o.status, 'unknown') <> 'cancelled'
+  only in A   WHERE o.created_at >= '2026-03-01'
+  only in A   WHERE o.created_at < '2026-04-01'
+  only in B   WHERE o.status <> 'cancelled'
+  only in B   WHERE o.created_at BETWEEN '2026-03-01' AND '2026-03-31'
+  only in B   INNER JOIN payments AS p ON p.order_id = o.order_id
+
+Key order_id, 1,881 values compared, 15 queries, 0.08 s
