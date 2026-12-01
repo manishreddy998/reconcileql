@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reconcileql"
+version = "0.1.0"
+description = "Find out why two SQL queries give different numbers, with the rows that cause the gap"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Manish Reddy" }]
+keywords = ["sql", "dbt", "bigquery", "duckdb", "data-quality", "reconciliation"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Database",
+]
+dependencies = [
+  "sqlglot>=27,<31",
+  "duckdb>=1.1",
+  "PyYAML>=6",
+]
+
+[project.optional-dependencies]
+bigquery = ["google-cloud-bigquery>=3"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+reconcileql = "reconcileql.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B905"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["E501"]
+"bench/**" = ["E501"]
