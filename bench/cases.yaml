@@ -1,0 +1,238 @@
+# Development set. Seeded disagreements on the demo database (seed 7, 6000 orders).
+# Each case lists the causes an analyst would name. Controls list none.
+# Labels were written before the cases were run.
+
+- id: filter-channel
+  causes: [filter]
+  a: SELECT SUM(amount) FROM orders
+  b: SELECT SUM(amount) FROM orders WHERE channel <> 'store'
+- id: filter-status-list
+  causes: [filter]
+  a: SELECT SUM(amount) FROM orders WHERE status = 'paid'
+  b: SELECT SUM(amount) FROM orders WHERE status IN ('paid', 'refunded')
+- id: filter-min-amount
+  causes: [filter]
+  a: SELECT COUNT(*) FROM orders
+  b: SELECT COUNT(*) FROM orders WHERE amount >= 20
+- id: filter-country-on-join
+  causes: [filter]
+  a: SELECT SUM(o.amount) FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE c.country = 'CA'
+  b: SELECT SUM(o.amount) FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE c.country IN ('CA', 'US')
+- id: filter-gift-cards-on-lines
+  causes: [filter]
+  key: order_id
+  a: SELECT SUM(qty * price) FROM order_items
+  b: SELECT SUM(qty * price) FROM order_items WHERE sku <> 'GIFT-CARD'
+- id: filter-channel-list
+  causes: [filter]
+  a: SELECT SUM(amount) FROM orders WHERE channel IN ('web', 'app')
+  b: SELECT SUM(amount) FROM orders WHERE channel = 'web'
+
+- id: fanout-payments
+  causes: [join_fanout]
+  a: SELECT SUM(o.amount) FROM orders o
+  b: SELECT SUM(o.amount) FROM orders o JOIN payments p ON p.order_id = o.order_id
+- id: fanout-count-payments
+  causes: [join_fanout]
+  a: SELECT COUNT(*) FROM orders o
+  b: SELECT COUNT(*) FROM orders o JOIN payments p ON p.order_id = o.order_id
+- id: fanout-shipping-lines
+  causes: [join_fanout]
+  a: SELECT SUM(o.shipping_fee) FROM orders o
+  b: SELECT SUM(o.shipping_fee) FROM orders o JOIN order_items i ON i.order_id = o.order_id
+- id: fanout-left-join-reversed
+  causes: [join_fanout]
+  a: SELECT SUM(o.amount) FROM orders o LEFT JOIN payments p ON p.order_id = o.order_id
+  b: SELECT SUM(o.amount) FROM orders o
+- id: fanout-discount-lines
+  causes: [join_fanout]
+  a: SELECT SUM(o.discount) FROM orders o
+  b: SELECT SUM(o.discount) FROM orders o JOIN order_items i ON i.order_id = o.order_id
+- id: fanout-march
+  causes: [join_fanout]
+  a: SELECT SUM(o.amount) FROM orders o WHERE o.created_at >= '2026-03-01' AND o.created_at < '2026-04-01'
+  b: SELECT SUM(o.amount) FROM orders o JOIN payments p ON p.order_id = o.order_id WHERE o.created_at >= '2026-03-01' AND o.created_at < '2026-04-01'
+
+- id: drop-customers
+  causes: [join_drop]
+  a: SELECT SUM(o.amount) FROM orders o
+  b: SELECT SUM(o.amount) FROM orders o JOIN customers c ON c.customer_id = o.customer_id
+- id: drop-count-customers
+  causes: [join_drop]
+  a: SELECT COUNT(*) FROM orders o
+  b: SELECT COUNT(*) FROM orders o INNER JOIN customers c ON c.customer_id = o.customer_id
+- id: drop-left-vs-inner
+  causes: [join_drop]
+  a: SELECT SUM(o.amount) FROM orders o LEFT JOIN customers c ON c.customer_id = o.customer_id
+  b: SELECT SUM(o.amount) FROM orders o JOIN customers c ON c.customer_id = o.customer_id
+- id: drop-march-customers
+  causes: [join_drop]
+  a: SELECT SUM(o.amount) FROM orders o WHERE o.created_at >= '2026-03-01' AND o.created_at < '2026-04-01'
+  b: SELECT SUM(o.amount) FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE o.created_at >= '2026-03-01' AND o.created_at < '2026-04-01'
+
+- id: null-distinct-from
+  causes: [null_handling]
+  a: SELECT SUM(amount) FROM orders WHERE status IS DISTINCT FROM 'cancelled'
+  b: SELECT SUM(amount) FROM orders WHERE status <> 'cancelled'
+- id: null-coalesce-filter
+  causes: [null_handling]
+  a: SELECT SUM(amount) FROM orders WHERE COALESCE(status, '') <> 'cancelled'
+  b: SELECT SUM(amount) FROM orders WHERE status <> 'cancelled'
+- id: null-net-amount
+  causes: [null_handling]
+  a: SELECT SUM(amount - COALESCE(discount, 0)) FROM orders
+  b: SELECT SUM(amount - discount) FROM orders
+- id: null-count-column
+  causes: [null_handling]
+  a: SELECT COUNT(*) FROM orders
+  b: SELECT COUNT(discount) FROM orders
+- id: null-not-in
+  causes: [null_handling]
+  a: SELECT SUM(amount) FROM orders WHERE status NOT IN ('cancelled', 'refunded')
+  b: SELECT SUM(amount) FROM orders WHERE COALESCE(status, 'unknown') NOT IN ('cancelled', 'refunded')
+- id: null-count-refunded
+  causes: [null_handling]
+  a: SELECT COUNT(*) FROM orders WHERE status <> 'refunded'
+  b: SELECT COUNT(*) FROM orders WHERE status IS DISTINCT FROM 'refunded'
+
+- id: time-between-end
+  causes: [time_window]
+  a: SELECT SUM(amount) FROM orders WHERE created_at >= '2026-03-01' AND created_at < '2026-04-01'
+  b: SELECT SUM(amount) FROM orders WHERE created_at BETWEEN '2026-03-01' AND '2026-03-31'
+- id: time-toronto
+  causes: [time_window]
+  a: SELECT SUM(amount) FROM orders WHERE created_at >= '2026-03-01' AND created_at < '2026-04-01'
+  b: SELECT SUM(amount) FROM orders WHERE CAST(timezone('America/Toronto', created_at AT TIME ZONE 'UTC') AS DATE) BETWEEN '2026-03-01' AND '2026-03-31'
+- id: time-cast-date
+  causes: [time_window]
+  a: SELECT SUM(amount) FROM orders WHERE CAST(created_at AS DATE) <= '2026-03-31'
+  b: SELECT SUM(amount) FROM orders WHERE created_at <= '2026-03-31'
+- id: time-start-off-by-one
+  causes: [time_window]
+  a: SELECT SUM(amount) FROM orders WHERE DATE_TRUNC('month', created_at) = '2026-03-01'
+  b: SELECT SUM(amount) FROM orders WHERE created_at >= '2026-03-02' AND created_at < '2026-04-01'
+- id: time-los-angeles-count
+  causes: [time_window]
+  a: SELECT COUNT(*) FROM orders WHERE created_at >= '2026-03-01' AND created_at < '2026-04-01'
+  b: SELECT COUNT(*) FROM orders WHERE CAST(timezone('America/Los_Angeles', created_at AT TIME ZONE 'UTC') AS DATE) >= '2026-03-01' AND CAST(timezone('America/Los_Angeles', created_at AT TIME ZONE 'UTC') AS DATE) < '2026-04-01'
+- id: time-fixed-offset
+  causes: [time_window]
+  a: SELECT SUM(amount) FROM orders WHERE created_at >= '2026-03-01' AND created_at < '2026-04-01'
+  b: SELECT SUM(amount) FROM orders WHERE created_at >= '2026-03-01 05:00:00' AND created_at < '2026-04-01 04:00:00'
+
+- id: dup-distinct-subquery
+  causes: [duplicates]
+  a: SELECT SUM(d.amount) FROM (SELECT DISTINCT * FROM orders_raw) d
+  b: SELECT SUM(amount) FROM orders_raw
+- id: dup-count-distinct
+  causes: [duplicates]
+  a: SELECT COUNT(*) FROM orders_raw
+  b: SELECT COUNT(DISTINCT order_id) FROM orders_raw
+- id: dup-qualify
+  causes: [duplicates]
+  a: WITH d AS (SELECT * FROM orders_raw QUALIFY ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY created_at) = 1) SELECT SUM(d.amount) FROM d
+  b: SELECT SUM(amount) FROM orders_raw
+- id: dup-clean-vs-raw
+  causes: [duplicates]
+  a: SELECT SUM(amount) FROM orders
+  b: SELECT SUM(amount) FROM orders_raw
+- id: dup-march-raw
+  causes: [duplicates]
+  a: SELECT SUM(amount) FROM orders WHERE created_at >= '2026-03-01' AND created_at < '2026-04-01'
+  b: SELECT SUM(amount) FROM orders_raw WHERE created_at >= '2026-03-01' AND created_at < '2026-04-01'
+
+- id: grain-shipping
+  causes: [grain]
+  a: SELECT SUM(shipping_fee) FROM orders
+  b: SELECT SUM(shipping_fee) FROM order_items
+- id: grain-count-lines
+  causes: [grain]
+  a: SELECT COUNT(DISTINCT order_id) FROM order_items
+  b: SELECT COUNT(*) FROM order_items
+- id: grain-orders-vs-lines
+  causes: [grain]
+  a: SELECT COUNT(*) FROM orders
+  b: SELECT COUNT(*) FROM order_items
+- id: grain-march-shipping
+  causes: [grain]
+  a: SELECT SUM(o.shipping_fee) FROM orders o WHERE o.created_at >= '2026-03-01' AND o.created_at < '2026-04-01'
+  b: SELECT SUM(i.shipping_fee) FROM order_items i JOIN orders o ON o.order_id = i.order_id WHERE o.created_at >= '2026-03-01' AND o.created_at < '2026-04-01'
+- id: grain-payments
+  causes: [grain]
+  a: SELECT COUNT(DISTINCT order_id) FROM orders
+  b: SELECT COUNT(*) FROM payments
+
+- id: expression-net
+  causes: [expression]
+  a: SELECT SUM(amount) FROM orders
+  b: SELECT SUM(amount - COALESCE(discount, 0)) FROM orders
+- id: expression-shipping
+  causes: [expression]
+  a: SELECT SUM(amount) FROM orders
+  b: SELECT SUM(amount + shipping_fee) FROM orders
+
+- id: multi-demo
+  causes: [join_fanout, time_window, null_handling]
+  a: SELECT ROUND(SUM(o.amount), 2) FROM orders AS o WHERE COALESCE(o.status, 'unknown') <> 'cancelled' AND o.created_at >= '2026-03-01' AND o.created_at < '2026-04-01'
+  b: SELECT ROUND(SUM(o.amount), 2) FROM orders AS o JOIN payments AS p ON p.order_id = o.order_id WHERE o.status <> 'cancelled' AND o.created_at BETWEEN '2026-03-01' AND '2026-03-31'
+- id: multi-drop-fanout
+  causes: [join_drop, join_fanout]
+  a: SELECT SUM(o.amount) FROM orders o
+  b: SELECT SUM(o.amount) FROM orders o JOIN customers c ON c.customer_id = o.customer_id JOIN payments p ON p.order_id = o.order_id
+- id: multi-filter-null
+  causes: [filter, null_handling]
+  a: SELECT SUM(amount) FROM orders
+  b: SELECT SUM(amount) FROM orders WHERE status <> 'cancelled'
+- id: multi-dup-filter
+  causes: [duplicates, filter]
+  a: SELECT SUM(amount) FROM orders
+  b: SELECT SUM(amount) FROM orders_raw WHERE channel <> 'store'
+- id: multi-grain-time
+  causes: [grain, time_window]
+  a: SELECT COUNT(*) FROM orders o WHERE o.created_at >= '2026-03-01' AND o.created_at < '2026-04-01'
+  b: SELECT COUNT(*) FROM order_items i JOIN orders o ON o.order_id = i.order_id WHERE CAST(timezone('America/Toronto', o.created_at AT TIME ZONE 'UTC') AS DATE) BETWEEN '2026-03-01' AND '2026-03-31'
+- id: multi-null-fanout
+  causes: [null_handling, join_fanout]
+  a: SELECT SUM(o.amount - COALESCE(o.discount, 0)) FROM orders o
+  b: SELECT SUM(o.amount - o.discount) FROM orders o JOIN payments p ON p.order_id = o.order_id
+- id: multi-drop-filter
+  causes: [join_drop, filter]
+  a: SELECT SUM(o.amount) FROM orders o
+  b: SELECT SUM(o.amount) FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE c.country = 'CA'
+- id: multi-dup-fanout
+  causes: [duplicates, join_fanout]
+  a: SELECT SUM(d.amount) FROM (SELECT DISTINCT * FROM orders_raw) d
+  b: SELECT SUM(r.amount) FROM orders_raw r JOIN payments p ON p.order_id = r.order_id
+
+- id: control-flipped-comparison
+  causes: []
+  a: SELECT SUM(amount) FROM orders WHERE amount > 0
+  b: SELECT SUM(o.amount) FROM orders AS o WHERE 0 < o.amount
+- id: control-in-vs-or
+  causes: []
+  a: SELECT SUM(amount) FROM orders WHERE status IN ('paid', 'refunded')
+  b: SELECT SUM(amount) FROM orders WHERE (status = 'paid' OR status = 'refunded')
+- id: control-cte
+  causes: []
+  a: WITH paid AS (SELECT * FROM orders WHERE status = 'paid') SELECT SUM(amount) FROM paid
+  b: SELECT SUM(amount) FROM orders WHERE status = 'paid'
+- id: control-coalesce-in-sum
+  causes: []
+  a: SELECT SUM(COALESCE(discount, 0)) FROM orders
+  b: SELECT SUM(discount) FROM orders
+- id: control-left-join-one-to-one
+  causes: []
+  a: SELECT SUM(o.amount) FROM orders o
+  b: SELECT SUM(o.amount) FROM orders o LEFT JOIN customers c ON c.customer_id = o.customer_id
+- id: control-payments-total
+  causes: []
+  a: SELECT SUM(o.amount) FROM orders o
+  b: SELECT SUM(p.amount) FROM payments p
+- id: control-filter-removes-nothing
+  causes: []
+  a: SELECT SUM(amount) FROM orders
+  b: SELECT SUM(amount) FROM orders WHERE channel <> 'fax'
+- id: control-count-distinct-unique
+  causes: []
+  a: SELECT COUNT(*) FROM orders
+  b: SELECT COUNT(DISTINCT order_id) FROM orders
