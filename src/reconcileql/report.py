@@ -36,8 +36,12 @@ def _moved(report: Report) -> float:
     return sum(abs(c.amount) for c in report.causes)
 
 
+def _show(value: Any) -> str:
+    return "NULL" if value is None else str(value)
+
+
 def _values(values: dict[str, Any]) -> str:
-    return ", ".join(f"{k}={v}" for k, v in values.items())
+    return ", ".join(f"{k}={_show(v)}" for k, v in values.items())
 
 
 def to_text(report: Report, label_a: str = "A", label_b: str = "B", money: bool = False) -> str:
