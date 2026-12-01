@@ -1,0 +1,1106 @@
+{
+  "set": "dev",
+  "seed": 7,
+  "orders": 6000,
+  "cases": [
+    {
+      "id": "filter-channel",
+      "expected": [
+        "filter"
+      ],
+      "predicted": [
+        "filter"
+      ],
+      "caught": [
+        "filter"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -505382.5899999975,
+      "unexplained": 2.9685907065868378e-09,
+      "seconds": 0.1138,
+      "error": null
+    },
+    {
+      "id": "filter-status-list",
+      "expected": [
+        "filter"
+      ],
+      "predicted": [
+        "filter"
+      ],
+      "caught": [
+        "filter"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 123399.50999999768,
+      "unexplained": -2.2846506908535957e-09,
+      "seconds": 0.0432,
+      "error": null
+    },
+    {
+      "id": "filter-min-amount",
+      "expected": [
+        "filter"
+      ],
+      "predicted": [
+        "filter"
+      ],
+      "caught": [
+        "filter"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -92.0,
+      "unexplained": 0.0,
+      "seconds": 0.053,
+      "error": null
+    },
+    {
+      "id": "filter-country-on-join",
+      "expected": [
+        "filter"
+      ],
+      "predicted": [
+        "filter"
+      ],
+      "caught": [
+        "filter"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 566780.0500000028,
+      "unexplained": 3.259629011154175e-09,
+      "seconds": 0.1222,
+      "error": null
+    },
+    {
+      "id": "filter-gift-cards-on-lines",
+      "expected": [
+        "filter"
+      ],
+      "predicted": [
+        "filter"
+      ],
+      "caught": [
+        "filter"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -429874.83999999845,
+      "unexplained": 5.238689482212067e-10,
+      "seconds": 0.1286,
+      "error": null
+    },
+    {
+      "id": "filter-channel-list",
+      "expected": [
+        "filter"
+      ],
+      "predicted": [
+        "filter"
+      ],
+      "caught": [
+        "filter"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -525279.9499999967,
+      "unexplained": 3.14321368932724e-09,
+      "seconds": 0.0906,
+      "error": null
+    },
+    {
+      "id": "fanout-payments",
+      "expected": [
+        "join_fanout"
+      ],
+      "predicted": [
+        "join_fanout"
+      ],
+      "caught": [
+        "join_fanout"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 183103.94999999786,
+      "unexplained": -2.066371962428093e-09,
+      "seconds": 0.0522,
+      "error": null
+    },
+    {
+      "id": "fanout-count-payments",
+      "expected": [
+        "join_fanout"
+      ],
+      "predicted": [
+        "join_fanout"
+      ],
+      "caught": [
+        "join_fanout"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 497.0,
+      "unexplained": 0.0,
+      "seconds": 0.0551,
+      "error": null
+    },
+    {
+      "id": "fanout-shipping-lines",
+      "expected": [
+        "join_fanout"
+      ],
+      "predicted": [
+        "join_fanout"
+      ],
+      "caught": [
+        "join_fanout"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 40045.16000000599,
+      "unexplained": 5.318725015968084e-09,
+      "seconds": 0.1801,
+      "error": null
+    },
+    {
+      "id": "fanout-left-join-reversed",
+      "expected": [
+        "join_fanout"
+      ],
+      "predicted": [
+        "join_fanout"
+      ],
+      "caught": [
+        "join_fanout"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -183103.94999999786,
+      "unexplained": 2.240994945168495e-09,
+      "seconds": 0.0507,
+      "error": null
+    },
+    {
+      "id": "fanout-discount-lines",
+      "expected": [
+        "join_fanout"
+      ],
+      "predicted": [
+        "join_fanout"
+      ],
+      "caught": [
+        "join_fanout"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 23662.35000000014,
+      "unexplained": 1.6007106751203537e-10,
+      "seconds": 0.1438,
+      "error": null
+    },
+    {
+      "id": "fanout-march",
+      "expected": [
+        "join_fanout"
+      ],
+      "predicted": [
+        "join_fanout"
+      ],
+      "caught": [
+        "join_fanout"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 67373.88999999978,
+      "unexplained": -1.8917489796876907e-10,
+      "seconds": 0.0377,
+      "error": null
+    },
+    {
+      "id": "drop-customers",
+      "expected": [
+        "join_drop"
+      ],
+      "predicted": [
+        "join_drop"
+      ],
+      "caught": [
+        "join_drop"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -23792.279999999795,
+      "unexplained": 2.000888343900442e-10,
+      "seconds": 0.0258,
+      "error": null
+    },
+    {
+      "id": "drop-count-customers",
+      "expected": [
+        "join_drop"
+      ],
+      "predicted": [
+        "join_drop"
+      ],
+      "caught": [
+        "join_drop"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -64.0,
+      "unexplained": 0.0,
+      "seconds": 0.0303,
+      "error": null
+    },
+    {
+      "id": "drop-left-vs-inner",
+      "expected": [
+        "join_drop"
+      ],
+      "predicted": [
+        "join_drop"
+      ],
+      "caught": [
+        "join_drop"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -23792.280000002123,
+      "unexplained": -2.1318555809557438e-09,
+      "seconds": 0.0278,
+      "error": null
+    },
+    {
+      "id": "drop-march-customers",
+      "expected": [
+        "join_drop"
+      ],
+      "predicted": [
+        "join_drop"
+      ],
+      "caught": [
+        "join_drop"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -5296.759999999194,
+      "unexplained": 8.058123057708144e-10,
+      "seconds": 0.0183,
+      "error": null
+    },
+    {
+      "id": "null-distinct-from",
+      "expected": [
+        "null_handling"
+      ],
+      "predicted": [
+        "null_handling"
+      ],
+      "caught": [
+        "null_handling"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -79214.17999999877,
+      "unexplained": 1.1641532182693481e-09,
+      "seconds": 0.0294,
+      "error": null
+    },
+    {
+      "id": "null-coalesce-filter",
+      "expected": [
+        "null_handling"
+      ],
+      "predicted": [
+        "null_handling"
+      ],
+      "caught": [
+        "null_handling"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -79214.17999999877,
+      "unexplained": 1.2369127944111824e-09,
+      "seconds": 0.0292,
+      "error": null
+    },
+    {
+      "id": "null-net-amount",
+      "expected": [
+        "null_handling"
+      ],
+      "predicted": [
+        "null_handling"
+      ],
+      "caught": [
+        "null_handling"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -1076838.2700000042,
+      "unexplained": -3.725290298461914e-09,
+      "seconds": 0.0232,
+      "error": null
+    },
+    {
+      "id": "null-count-column",
+      "expected": [
+        "null_handling"
+      ],
+      "predicted": [
+        "null_handling"
+      ],
+      "caught": [
+        "null_handling"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -3043.0,
+      "unexplained": 0.0,
+      "seconds": 0.0253,
+      "error": null
+    },
+    {
+      "id": "null-not-in",
+      "expected": [
+        "null_handling"
+      ],
+      "predicted": [
+        "null_handling"
+      ],
+      "caught": [
+        "null_handling"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 79214.179999999,
+      "unexplained": -9.74978320300579e-10,
+      "seconds": 0.0311,
+      "error": null
+    },
+    {
+      "id": "null-count-refunded",
+      "expected": [
+        "null_handling"
+      ],
+      "predicted": [
+        "null_handling"
+      ],
+      "caught": [
+        "null_handling"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 221.0,
+      "unexplained": 0.0,
+      "seconds": 0.0346,
+      "error": null
+    },
+    {
+      "id": "time-between-end",
+      "expected": [
+        "time_window"
+      ],
+      "predicted": [
+        "time_window"
+      ],
+      "caught": [
+        "time_window"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -41663.21999999997,
+      "unexplained": 2.9103830456733704e-11,
+      "seconds": 0.0236,
+      "error": null
+    },
+    {
+      "id": "time-toronto",
+      "expected": [
+        "time_window"
+      ],
+      "predicted": [
+        "time_window"
+      ],
+      "caught": [
+        "time_window"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -9423.400000000023,
+      "unexplained": -2.3646862246096134e-11,
+      "seconds": 0.0312,
+      "error": null
+    },
+    {
+      "id": "time-cast-date",
+      "expected": [
+        "time_window"
+      ],
+      "predicted": [
+        "time_window"
+      ],
+      "caught": [
+        "time_window"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -41663.22000000067,
+      "unexplained": -6.693881005048752e-10,
+      "seconds": 0.0247,
+      "error": null
+    },
+    {
+      "id": "time-start-off-by-one",
+      "expected": [
+        "time_window"
+      ],
+      "predicted": [
+        "time_window"
+      ],
+      "caught": [
+        "time_window"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -46917.25000000058,
+      "unexplained": -5.966285243630409e-10,
+      "seconds": 0.0222,
+      "error": null
+    },
+    {
+      "id": "time-los-angeles-count",
+      "expected": [
+        "time_window"
+      ],
+      "predicted": [
+        "time_window"
+      ],
+      "caught": [
+        "time_window"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -7.0,
+      "unexplained": 0.0,
+      "seconds": 0.0347,
+      "error": null
+    },
+    {
+      "id": "time-fixed-offset",
+      "expected": [
+        "time_window"
+      ],
+      "predicted": [
+        "time_window"
+      ],
+      "caught": [
+        "time_window"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -9423.400000000023,
+      "unexplained": -2.000888343900442e-11,
+      "seconds": 0.0218,
+      "error": null
+    },
+    {
+      "id": "dup-distinct-subquery",
+      "expected": [
+        "duplicates"
+      ],
+      "predicted": [
+        "duplicates"
+      ],
+      "caught": [
+        "duplicates"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 47520.41999999294,
+      "unexplained": -7.057678885757923e-09,
+      "seconds": 0.0369,
+      "error": null
+    },
+    {
+      "id": "dup-count-distinct",
+      "expected": [
+        "duplicates"
+      ],
+      "predicted": [
+        "duplicates"
+      ],
+      "caught": [
+        "duplicates"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -135.0,
+      "unexplained": 0.0,
+      "seconds": 0.0331,
+      "error": null
+    },
+    {
+      "id": "dup-qualify",
+      "expected": [
+        "duplicates"
+      ],
+      "predicted": [
+        "duplicates"
+      ],
+      "caught": [
+        "duplicates"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 47520.41999999201,
+      "unexplained": -7.974449545145035e-09,
+      "seconds": 0.0348,
+      "error": null
+    },
+    {
+      "id": "dup-clean-vs-raw",
+      "expected": [
+        "duplicates"
+      ],
+      "predicted": [
+        "duplicates"
+      ],
+      "caught": [
+        "duplicates"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 47520.419999999925,
+      "unexplained": -7.275957614183426e-11,
+      "seconds": 0.0292,
+      "error": null
+    },
+    {
+      "id": "dup-march-raw",
+      "expected": [
+        "duplicates"
+      ],
+      "predicted": [
+        "duplicates"
+      ],
+      "caught": [
+        "duplicates"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 18310.85000000021,
+      "unexplained": 2.1100277081131935e-10,
+      "seconds": 0.0217,
+      "error": null
+    },
+    {
+      "id": "grain-shipping",
+      "expected": [
+        "grain"
+      ],
+      "predicted": [
+        "grain"
+      ],
+      "caught": [
+        "grain"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 40045.16000000599,
+      "unexplained": 5.296897143125534e-09,
+      "seconds": 0.1088,
+      "error": null
+    },
+    {
+      "id": "grain-count-lines",
+      "expected": [
+        "grain"
+      ],
+      "predicted": [
+        "grain"
+      ],
+      "caught": [
+        "grain"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 5358.0,
+      "unexplained": 0.0,
+      "seconds": 0.1927,
+      "error": null
+    },
+    {
+      "id": "grain-orders-vs-lines",
+      "expected": [
+        "grain"
+      ],
+      "predicted": [
+        "grain"
+      ],
+      "caught": [
+        "grain"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 5358.0,
+      "unexplained": 0.0,
+      "seconds": 0.1807,
+      "error": null
+    },
+    {
+      "id": "grain-march-shipping",
+      "expected": [
+        "grain"
+      ],
+      "predicted": [
+        "grain"
+      ],
+      "caught": [
+        "grain"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 14361.000000002165,
+      "unexplained": 2.3628672352060676e-09,
+      "seconds": 0.0585,
+      "error": null
+    },
+    {
+      "id": "grain-payments",
+      "expected": [
+        "grain"
+      ],
+      "predicted": [
+        "grain"
+      ],
+      "caught": [
+        "grain"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 497.0,
+      "unexplained": 0.0,
+      "seconds": 0.0303,
+      "error": null
+    },
+    {
+      "id": "expression-net",
+      "expected": [
+        "expression"
+      ],
+      "predicted": [
+        "expression"
+      ],
+      "caught": [
+        "expression"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -26224.809999994934,
+      "unexplained": 5.0495145842432976e-09,
+      "seconds": 0.0231,
+      "error": null
+    },
+    {
+      "id": "expression-shipping",
+      "expected": [
+        "expression"
+      ],
+      "predicted": [
+        "expression"
+      ],
+      "caught": [
+        "expression"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 45009.919999996666,
+      "unexplained": -3.1723175197839737e-09,
+      "seconds": 0.0246,
+      "error": null
+    },
+    {
+      "id": "multi-demo",
+      "expected": [
+        "join_fanout",
+        "null_handling",
+        "time_window"
+      ],
+      "predicted": [
+        "join_fanout",
+        "null_handling",
+        "time_window"
+      ],
+      "caught": [
+        "join_fanout",
+        "null_handling",
+        "time_window"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -1930.4099999999162,
+      "unexplained": 6.912159733474255e-11,
+      "seconds": 0.0523,
+      "error": null
+    },
+    {
+      "id": "multi-drop-fanout",
+      "expected": [
+        "join_drop",
+        "join_fanout"
+      ],
+      "predicted": [
+        "join_drop",
+        "join_fanout"
+      ],
+      "caught": [
+        "join_drop",
+        "join_fanout"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 157530.98999999464,
+      "unexplained": -5.4424162954092026e-09,
+      "seconds": 0.0607,
+      "error": null
+    },
+    {
+      "id": "multi-filter-null",
+      "expected": [
+        "filter",
+        "null_handling"
+      ],
+      "predicted": [
+        "filter",
+        "null_handling"
+      ],
+      "caught": [
+        "filter",
+        "null_handling"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -294623.46999999904,
+      "unexplained": 7.566995918750763e-10,
+      "seconds": 0.0556,
+      "error": null
+    },
+    {
+      "id": "multi-dup-filter",
+      "expected": [
+        "duplicates",
+        "filter"
+      ],
+      "predicted": [
+        "duplicates",
+        "filter"
+      ],
+      "caught": [
+        "duplicates",
+        "filter"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -470592.5199999977,
+      "unexplained": 3.3760443329811096e-09,
+      "seconds": 0.096,
+      "error": null
+    },
+    {
+      "id": "multi-grain-time",
+      "expected": [
+        "grain",
+        "time_window"
+      ],
+      "predicted": [
+        "grain",
+        "time_window"
+      ],
+      "caught": [
+        "grain",
+        "time_window"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 1839.0,
+      "unexplained": 0.0,
+      "seconds": 0.0913,
+      "error": null
+    },
+    {
+      "id": "multi-null-fanout",
+      "expected": [
+        "join_fanout",
+        "null_handling"
+      ],
+      "predicted": [
+        "join_fanout",
+        "null_handling"
+      ],
+      "caught": [
+        "join_fanout",
+        "null_handling"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -1001445.3800000048,
+      "unexplained": -4.307366907596588e-09,
+      "seconds": 0.0597,
+      "error": null
+    },
+    {
+      "id": "multi-drop-filter",
+      "expected": [
+        "filter",
+        "join_drop"
+      ],
+      "predicted": [
+        "filter",
+        "join_drop"
+      ],
+      "caught": [
+        "filter",
+        "join_drop"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -1565688.6999999953,
+      "unexplained": 1.6298145055770874e-09,
+      "seconds": 0.2933,
+      "error": null
+    },
+    {
+      "id": "multi-dup-fanout",
+      "expected": [
+        "duplicates",
+        "join_fanout"
+      ],
+      "predicted": [
+        "duplicates",
+        "join_fanout"
+      ],
+      "caught": [
+        "duplicates",
+        "join_fanout"
+      ],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 236178.67999999365,
+      "unexplained": -6.490154191851616e-09,
+      "seconds": 0.0629,
+      "error": null
+    },
+    {
+      "id": "control-flipped-comparison",
+      "expected": [],
+      "predicted": [],
+      "caught": [],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 0.0,
+      "unexplained": 0.0,
+      "seconds": 0.0217,
+      "error": null
+    },
+    {
+      "id": "control-in-vs-or",
+      "expected": [],
+      "predicted": [],
+      "caught": [],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 0.0,
+      "unexplained": 0.0,
+      "seconds": 0.0207,
+      "error": null
+    },
+    {
+      "id": "control-cte",
+      "expected": [],
+      "predicted": [],
+      "caught": [],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 0.0,
+      "unexplained": 0.0,
+      "seconds": 0.0199,
+      "error": null
+    },
+    {
+      "id": "control-coalesce-in-sum",
+      "expected": [],
+      "predicted": [],
+      "caught": [],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 0.0,
+      "unexplained": 0.0,
+      "seconds": 0.0207,
+      "error": null
+    },
+    {
+      "id": "control-left-join-one-to-one",
+      "expected": [],
+      "predicted": [],
+      "caught": [],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 2.3283064365386963e-09,
+      "unexplained": 2.3283064365386963e-09,
+      "seconds": 0.0213,
+      "error": null
+    },
+    {
+      "id": "control-payments-total",
+      "expected": [],
+      "predicted": [],
+      "caught": [],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": -2.3283064365386963e-09,
+      "unexplained": -2.3283064365386963e-09,
+      "seconds": 0.0246,
+      "error": null
+    },
+    {
+      "id": "control-filter-removes-nothing",
+      "expected": [],
+      "predicted": [],
+      "caught": [],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 0.0,
+      "unexplained": 0.0,
+      "seconds": 0.0213,
+      "error": null
+    },
+    {
+      "id": "control-count-distinct-unique",
+      "expected": [],
+      "predicted": [],
+      "caught": [],
+      "missed": [],
+      "false_positives": [],
+      "exact": true,
+      "gap": 0.0,
+      "unexplained": 0.0,
+      "seconds": 0.0178,
+      "error": null
+    }
+  ],
+  "summary": {
+    "cases": 56,
+    "labels": 57,
+    "caught": 57,
+    "exact": 56,
+    "false_positives": 0,
+    "cases_with_false_positive": 0,
+    "controls": 8,
+    "controls_clean": 8,
+    "errors": 0,
+    "fully_explained": 56,
+    "median_seconds": 0.03385,
+    "max_seconds": 0.2933,
+    "per_cause": {
+      "join_fanout": {
+        "cases": 10,
+        "caught": 10,
+        "false_positives": 0
+      },
+      "join_drop": {
+        "cases": 6,
+        "caught": 6,
+        "false_positives": 0
+      },
+      "filter": {
+        "cases": 9,
+        "caught": 9,
+        "false_positives": 0
+      },
+      "null_handling": {
+        "cases": 9,
+        "caught": 9,
+        "false_positives": 0
+      },
+      "time_window": {
+        "cases": 8,
+        "caught": 8,
+        "false_positives": 0
+      },
+      "duplicates": {
+        "cases": 7,
+        "caught": 7,
+        "false_positives": 0
+      },
+      "grain": {
+        "cases": 6,
+        "caught": 6,
+        "false_positives": 0
+      },
+      "expression": {
+        "cases": 2,
+        "caught": 2,
+        "false_positives": 0
+      }
+    }
+  }
+}
