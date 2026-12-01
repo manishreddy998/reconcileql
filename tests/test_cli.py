@@ -40,6 +40,8 @@ def test_diff_text(demo_db, capsys):
     assert "time zone or date boundary" in out
     assert "NULL handling" in out
     assert "100.0%" in out
+    assert "o.status=NULL" in out
+    assert "None" not in out
 
 
 def test_diff_json_and_fail_on_gap(demo_db, capsys):
