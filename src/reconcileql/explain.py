@@ -70,6 +70,7 @@ class Side:
     label: str
     mq: MetricQuery
     engine: Engine
+    display: str = ""
     value: float = 0.0
     totals: dict[Any, tuple[int, float, int]] = field(default_factory=dict)
 
@@ -283,7 +284,7 @@ def _row_reasons(side: Side, other: Side, row: dict[str, Any], layout: ProbeLayo
     for col, info in layout.join_columns.items():
         if row.get(col) is False:
             dropped_aliases.add(info.alias)
-            reasons.append(("join_drop", f"no match in {info.describe(dialect)} on side {side.label}"))
+            reasons.append(("join_drop", f"no match in {info.describe(dialect)} on {side.display}"))
     other_cols: set[str] = set()
     for pred in other.mq.predicates:
         other_cols |= column_names(pred)
@@ -297,13 +298,13 @@ def _row_reasons(side: Side, other: Side, row: dict[str, Any], layout: ProbeLayo
         text = pred.sql(dialect)
         if value is None:
             if _is_negated(pred) or column_names(pred) & other_cols:
-                reasons.append(("null_handling", f"`{text}` is NULL on side {side.label}, so the row is dropped"))
+                reasons.append(("null_handling", f"`{text}` is NULL on {side.display}, so the row is dropped"))
                 continue
             cause = "time_window" if _is_time_predicate(pred) else "filter"
-            reasons.append((cause, f"`{text}` is NULL on side {side.label}"))
+            reasons.append((cause, f"`{text}` is NULL on {side.display}"))
             continue
         cause = "time_window" if _is_time_predicate(pred) else "filter"
-        reasons.append((cause, f"`{text}` is false on side {side.label}"))
+        reasons.append((cause, f"`{text}` is false on {side.display}"))
     return reasons
 
 
@@ -386,6 +387,7 @@ def explain(
     engine_b: Engine | None = None,
     key: str | None = None,
     max_evidence: int = 5,
+    names: tuple[str, str] = ("side A", "side B"),
 ) -> Report:
     """Explain why `sql_b` returns a different number than `sql_a`.
 
@@ -394,8 +396,8 @@ def explain(
     """
     started = time.perf_counter()
     engine_b = engine_b or engine_a
-    a = Side("A", parse_metric(sql_a, engine_a.dialect), engine_a)
-    b = Side("B", parse_metric(sql_b, engine_b.dialect), engine_b)
+    a = Side("A", parse_metric(sql_a, engine_a.dialect), engine_a, names[0])
+    b = Side("B", parse_metric(sql_b, engine_b.dialect), engine_b, names[1])
     before = _statements(engine_a, engine_b)
 
     for side in (a, b):
@@ -437,14 +439,14 @@ def explain(
             rows = rows_by_key.get(k, [])
             if not rows or layout is None:
                 collector.add(
-                    "missing_rows", k, amount, f"key is in side {other.label} but not in side {side.label}'s source"
+                    "missing_rows", k, amount, f"key is in {other.display} but not in {side.display}'s source"
                 )
                 continue
             reasons: list[tuple[str, str]] = []
             for row in rows:
                 reasons.extend(_row_reasons(side, other, row, layout))
             if not reasons:
-                where = f"rows exist on side {side.label} but are removed inside a CTE or subquery"
+                where = f"rows exist on {side.display} but are removed inside a CTE or subquery"
                 reasons = [("missing_rows", where)]
             _split(collector, k, amount, reasons, _evidence_values(rows[0], layout))
 
@@ -480,16 +482,18 @@ def explain(
         side = a if label == "A" else b
         other = b if label == "A" else a
         stats = _source_stats(side, key, [k for k, _ in items])
+        same_source = side.mq.source.sql(side.mq.dialect).lower() == other.mq.source.sql(other.mq.dialect).lower()
+        other_stats = _source_stats(other, key, [k for k, _ in items]) if same_source else {}
         hints = None
         for k, amount in items:
             m_high = side.totals[k][0]
             m_low = other.totals[k][0]
             raw, distinct = stats.get(k, (0, 0))
-            values = {f"rows in {side.label}": m_high, f"rows in {other.label}": m_low, "source rows": raw}
+            values = {f"rows on {side.display}": m_high, f"rows on {other.display}": m_low, "source rows": raw}
             if m_high > raw and side.mq.joins:
                 if hints is None:
                     hints = _fanout_joins(side)
-                detail = f"key reaches the aggregate {m_high} times on side {side.label} but has {raw} source row(s)"
+                detail = f"key reaches the aggregate {m_high} times on {side.display} but has {raw} source row(s)"
                 if hints:
                     detail += f". {hints[0]}"
                 collector.add("join_fanout", k, amount, detail, values)
@@ -498,18 +502,21 @@ def explain(
                     "duplicates",
                     k,
                     amount,
-                    f"side {side.label}'s source has {raw} rows for this key and {raw - distinct} are exact copies",
+                    f"{side.display}'s source has {raw} rows for this key and {raw - distinct} are exact copies",
                     values,
                 )
             elif raw > 1:
-                collector.add(
-                    "grain",
-                    k,
-                    amount,
-                    f"side {side.label}'s source has {raw} different rows for this key, and side {other.label} "
-                    f"counts it {m_low} time(s)",
-                    values,
-                )
+                if k in other_stats:
+                    detail = (
+                        f"{side.mq.source_name} has {raw} different rows for this key on {side.display} and "
+                        f"{other_stats[k][0]} on {other.display}. The table's grain changed, often from a new join"
+                    )
+                else:
+                    detail = (
+                        f"{side.display}'s source has {raw} different rows for this key, and {other.display} "
+                        f"counts it {m_low} time(s)"
+                    )
+                collector.add("grain", k, amount, detail, values)
             else:
                 collector.add(
                     "expression",
