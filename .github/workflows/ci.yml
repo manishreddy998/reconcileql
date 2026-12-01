@@ -24,3 +24,35 @@ jobs:
         run: ruff check src tests
       - name: Test
         run: pytest
+
+  dbt-guard:
+    name: dbt metric check on the example project
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dbt and ReconcileQL
+        run: python -m pip install -e . dbt-duckdb
+      - name: Build base and head databases
+        working-directory: examples/shop_dbt
+        run: |
+          reconcileql demo --db "$RUNNER_TEMP/base.duckdb"
+          cp "$RUNNER_TEMP/base.duckdb" "$RUNNER_TEMP/head.duckdb"
+          SHOP_DB="$RUNNER_TEMP/base.duckdb" dbt run --profiles-dir .
+          cp pr_change/fct_orders.sql models/fct_orders.sql
+          SHOP_DB="$RUNNER_TEMP/head.duckdb" dbt run --profiles-dir .
+      - name: Run the action
+        id: guard
+        continue-on-error: true
+        uses: ./
+        with:
+          config: examples/shop_dbt/reconcileql.yml
+          base: ${{ runner.temp }}/base.duckdb
+          head: ${{ runner.temp }}/head.duckdb
+      - name: The pull request change must fail the check with the right cause
+        run: |
+          test "${{ steps.guard.outcome }}" = "failure"
+          grep -q "grain mismatch" "${{ steps.guard.outputs.report }}"
+          grep -q "| orders | 5,391 | 5,391 | +0.00% | 0% | ok |" "${{ steps.guard.outputs.report }}"

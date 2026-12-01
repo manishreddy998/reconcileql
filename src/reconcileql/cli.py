@@ -43,18 +43,48 @@ def _render(report, fmt: str, label_a: str, label_b: str, money: bool) -> str:
     return to_text(report, label_a, label_b, money)
 
 
+def _resolve(value: str, manifest: str | None, dialect: str) -> tuple[str, str, str | None]:
+    """A query argument is a .sql file, a SQL string, or metric:NAME from a dbt manifest."""
+    if value.startswith("metric:"):
+        from reconcileql.dbt import metric_sql
+
+        if not manifest:
+            raise ReconcileError("metric:NAME needs --manifest path/to/manifest.json")
+        m = metric_sql(manifest, value.split(":", 1)[1], dialect)
+        return m.sql, f"dbt metric {m.name}", m.key
+    sql, label = _read_sql(value)
+    return sql, label, None
+
+
 def cmd_diff(args: argparse.Namespace) -> int:
     from reconcileql.explain import explain
 
-    sql_a, label_a = _read_sql(args.query_a)
-    sql_b, label_b = _read_sql(args.query_b)
     engine_a = _engine(args.engine, args.db, args.project, args.max_bytes)
     engine_b = _engine(args.engine, args.db_b, args.project, args.max_bytes) if args.db_b else engine_a
-    report = explain(sql_a, sql_b, engine_a, engine_b, key=args.key, max_evidence=args.evidence)
+    sql_a, label_a, key_a = _resolve(args.query_a, args.manifest, engine_a.dialect)
+    sql_b, label_b, key_b = _resolve(args.query_b, args.manifest, engine_b.dialect)
+    key = args.key or key_a or key_b
+    report = explain(sql_a, sql_b, engine_a, engine_b, key=key, max_evidence=args.evidence)
     print(_render(report, args.format, label_a, label_b, args.money))
     if args.fail_on_gap and abs(report.gap) > 1e-9:
         return 1
     return 0
+
+
+def cmd_guard(args: argparse.Namespace) -> int:
+    from reconcileql.guard import guard_markdown, guard_text, load_config, run_guard
+
+    base = _engine(args.engine, args.base, args.project, args.max_bytes)
+    head = _engine(args.engine, args.head, args.project, args.max_bytes)
+    checks = load_config(args.config, base.dialect)
+    result = run_guard(checks, base, head)
+    markdown = guard_markdown(result)
+    print(markdown if args.format == "markdown" else guard_text(result))
+    for target in (args.summary, args.comment_file):
+        if target:
+            with open(target, "a", encoding="utf-8") as fh:
+                fh.write(markdown + "\n")
+    return 0 if result.passed else 1
 
 
 def cmd_demo(args: argparse.Namespace) -> int:
@@ -84,8 +114,19 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("--money", action="store_true", help="print values as dollars")
     d.add_argument("--evidence", type=int, default=3, help="example rows per cause (default 3)")
     d.add_argument("--fail-on-gap", action="store_true", help="exit 1 when the numbers differ")
+    d.add_argument("--manifest", help="dbt manifest.json, to use metric:NAME as a query")
     _add_engine_args(d)
     d.set_defaults(func=cmd_diff)
+
+    g = sub.add_parser("guard", help="fail when a key metric moves between two databases, and explain it")
+    g.add_argument("--config", required=True, help="YAML file with the metrics to check")
+    g.add_argument("--base", help="DuckDB file built from the base branch")
+    g.add_argument("--head", help="DuckDB file built from the pull request")
+    g.add_argument("--format", choices=["text", "markdown"], default="text")
+    g.add_argument("--summary", help="append the markdown report to this file, such as $GITHUB_STEP_SUMMARY")
+    g.add_argument("--comment-file", help="also write the markdown report here, for a PR comment step")
+    _add_engine_args(g)
+    g.set_defaults(func=cmd_guard)
 
     m = sub.add_parser("demo", help="create the seeded demo DuckDB database")
     m.add_argument("--db", default="demo.duckdb")

@@ -1,0 +1,49 @@
+name: ReconcileQL metric check
+description: Fail a pull request when a key metric moves more than its threshold, and explain why.
+branding:
+  icon: bar-chart-2
+  color: blue
+inputs:
+  config:
+    description: Path to reconcileql.yml with the metrics to check
+    required: true
+  base:
+    description: DuckDB file built from the base branch
+    required: false
+  head:
+    description: DuckDB file built from the pull request
+    required: false
+  engine:
+    description: duckdb or bigquery
+    required: false
+    default: duckdb
+  project:
+    description: BigQuery project, when engine is bigquery
+    required: false
+    default: ""
+outputs:
+  report:
+    description: Path to the markdown report
+    value: ${{ steps.guard.outputs.report }}
+runs:
+  using: composite
+  steps:
+    - name: Install ReconcileQL
+      shell: bash
+      run: |
+        if [ "${{ inputs.engine }}" = "bigquery" ]; then
+          python -m pip install --quiet "${{ github.action_path }}[bigquery]"
+        else
+          python -m pip install --quiet "${{ github.action_path }}"
+        fi
+    - name: Check metrics
+      id: guard
+      shell: bash
+      run: |
+        report="${RUNNER_TEMP}/reconcileql-report.md"
+        echo "report=${report}" >> "$GITHUB_OUTPUT"
+        args=(guard --config "${{ inputs.config }}" --engine "${{ inputs.engine }}" --summary "$GITHUB_STEP_SUMMARY" --comment-file "$report")
+        if [ -n "${{ inputs.base }}" ]; then args+=(--base "${{ inputs.base }}"); fi
+        if [ -n "${{ inputs.head }}" ]; then args+=(--head "${{ inputs.head }}"); fi
+        if [ -n "${{ inputs.project }}" ]; then args+=(--project "${{ inputs.project }}"); fi
+        reconcileql "${args[@]}"

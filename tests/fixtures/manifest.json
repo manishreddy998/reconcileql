@@ -1,0 +1,162 @@
+{
+  "metadata": {
+    "dbt_schema_version": "https://schemas.getdbt.com/dbt/manifest/v12.json",
+    "dbt_version": "1.12.6"
+  },
+  "metrics": {
+    "metric.shop.revenue": {
+      "name": "revenue",
+      "type": "simple",
+      "type_params": {
+        "measure": {
+          "name": "order_amount",
+          "filter": null,
+          "alias": null,
+          "join_to_timespine": false,
+          "fill_nulls_with": null
+        },
+        "input_measures": [
+          {
+            "name": "order_amount",
+            "filter": null,
+            "alias": null,
+            "join_to_timespine": false,
+            "fill_nulls_with": null
+          }
+        ],
+        "numerator": null,
+        "denominator": null,
+        "expr": null,
+        "window": null,
+        "grain_to_date": null,
+        "metrics": [],
+        "conversion_type_params": null,
+        "cumulative_type_params": null,
+        "metric_aggregation_params": null,
+        "fill_nulls_with": null,
+        "join_to_timespine": false,
+        "is_private": null
+      },
+      "filter": null,
+      "label": "Revenue"
+    },
+    "metric.shop.march_revenue": {
+      "name": "march_revenue",
+      "type": "simple",
+      "type_params": {
+        "measure": {
+          "name": "order_amount",
+          "filter": null,
+          "alias": null,
+          "join_to_timespine": false,
+          "fill_nulls_with": null
+        },
+        "input_measures": [
+          {
+            "name": "order_amount",
+            "filter": null,
+            "alias": null,
+            "join_to_timespine": false,
+            "fill_nulls_with": null
+          }
+        ],
+        "numerator": null,
+        "denominator": null,
+        "expr": null,
+        "window": null,
+        "grain_to_date": null,
+        "metrics": [],
+        "conversion_type_params": null,
+        "cumulative_type_params": null,
+        "metric_aggregation_params": null,
+        "fill_nulls_with": null,
+        "join_to_timespine": false,
+        "is_private": null
+      },
+      "filter": {
+        "where_filters": [
+          {
+            "where_sql_template": "{{ TimeDimension('order__created_at', 'day') }} >= '2026-03-01' and {{ TimeDimension('order__created_at', 'day') }} < '2026-04-01'"
+          }
+        ]
+      },
+      "label": "March revenue"
+    }
+  },
+  "semantic_models": {
+    "semantic_model.shop.orders": {
+      "node_relation": {
+        "alias": "fct_orders",
+        "schema_name": "main",
+        "database": "head",
+        "relation_name": "\"head\".\"main\".\"fct_orders\""
+      },
+      "dimensions": [
+        {
+          "name": "created_at",
+          "type": "time",
+          "description": null,
+          "label": null,
+          "is_partition": false,
+          "type_params": {
+            "time_granularity": "day",
+            "validity_params": null
+          },
+          "expr": null,
+          "metadata": null,
+          "config": {
+            "meta": {}
+          },
+          "datatype": null
+        }
+      ],
+      "entities": [
+        {
+          "name": "order",
+          "type": "primary",
+          "description": null,
+          "label": null,
+          "role": null,
+          "expr": "order_id",
+          "config": {
+            "meta": {}
+          }
+        }
+      ],
+      "defaults": {
+        "agg_time_dimension": "created_at"
+      },
+      "name": "orders",
+      "measures": [
+        {
+          "name": "order_amount",
+          "agg": "sum",
+          "description": null,
+          "label": null,
+          "create_metric": false,
+          "expr": "amount",
+          "agg_params": null,
+          "non_additive_dimension": null,
+          "agg_time_dimension": null,
+          "config": {
+            "meta": {}
+          }
+        },
+        {
+          "name": "order_count",
+          "agg": "count",
+          "description": null,
+          "label": null,
+          "create_metric": false,
+          "expr": "order_id",
+          "agg_params": null,
+          "non_additive_dimension": null,
+          "agg_time_dimension": null,
+          "config": {
+            "meta": {}
+          }
+        }
+      ]
+    }
+  }
+}
