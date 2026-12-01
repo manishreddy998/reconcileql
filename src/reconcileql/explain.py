@@ -333,26 +333,26 @@ def _split(
 def _sql_differences(a: MetricQuery, b: MetricQuery) -> list[str]:
     out = []
     if a.aggregate_sql().lower() != b.aggregate_sql().lower():
-        out.append(f"metric: A uses {a.aggregate_sql()}, B uses {b.aggregate_sql()}")
+        out.append(f"metric      A uses {a.aggregate_sql()}, B uses {b.aggregate_sql()}")
     src_a, src_b = a.source.sql(a.dialect), b.source.sql(b.dialect)
     if src_a.lower() != src_b.lower():
-        out.append(f"source: A reads {src_a}, B reads {src_b}")
+        out.append(f"source      A reads {src_a}, B reads {src_b}")
     norm_a = {normalized(p, a.dialect): p for p in a.predicates}
     norm_b = {normalized(p, b.dialect): p for p in b.predicates}
     for k, p in norm_a.items():
         if k not in norm_b:
-            out.append(f"filter only in A: {p.sql(a.dialect)}")
+            out.append(f"only in A   WHERE {p.sql(a.dialect)}")
     for k, p in norm_b.items():
         if k not in norm_a:
-            out.append(f"filter only in B: {p.sql(b.dialect)}")
+            out.append(f"only in B   WHERE {p.sql(b.dialect)}")
     joins_a = {(j.table or j.alias, j.kind) for j in a.joins}
     joins_b = {(j.table or j.alias, j.kind) for j in b.joins}
     for j in a.joins:
         if (j.table or j.alias, j.kind) not in joins_b:
-            out.append(f"join only in A: {j.describe(a.dialect)}")
+            out.append(f"only in A   {j.describe(a.dialect)}")
     for j in b.joins:
         if (j.table or j.alias, j.kind) not in joins_a:
-            out.append(f"join only in B: {j.describe(b.dialect)}")
+            out.append(f"only in B   {j.describe(b.dialect)}")
     return out
 
 
