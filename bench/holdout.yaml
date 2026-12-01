@@ -1,0 +1,88 @@
+# Held-out set. Written after the development set scored, with no code changes
+# in between, and run once. Shapes here are on purpose different from the
+# development set: filters inside CTEs, joins to subqueries, USING, LIKE, OR,
+# CASE expressions, other keys, and three cause mixes.
+
+- id: h-filter-like
+  causes: [filter]
+  key: order_id
+  a: SELECT SUM(price * qty) FROM order_items
+  b: SELECT SUM(price * qty) FROM order_items WHERE sku LIKE 'SKU-%'
+- id: h-filter-or
+  causes: [filter]
+  a: SELECT SUM(amount) FROM orders WHERE channel = 'web' OR channel = 'app'
+  b: SELECT SUM(amount) FROM orders
+- id: h-filter-inside-cte
+  causes: [filter]
+  a: WITH o AS (SELECT * FROM orders WHERE channel <> 'store') SELECT SUM(o.amount) FROM o
+  b: SELECT SUM(amount) FROM orders
+- id: h-filter-case-metric
+  causes: [filter]
+  a: SELECT SUM(CASE WHEN channel = 'store' THEN 0 ELSE amount END) FROM orders
+  b: SELECT SUM(amount) FROM orders WHERE channel <> 'store'
+- id: h-fanout-using
+  causes: [join_fanout]
+  a: SELECT SUM(amount) FROM orders
+  b: SELECT SUM(o.amount) FROM orders o JOIN order_items USING (order_id)
+- id: h-fanout-on-customer
+  causes: [join_fanout]
+  a: SELECT SUM(o.amount) FROM orders o WHERE o.customer_id <= 100
+  b: SELECT SUM(o.amount) FROM orders o JOIN orders o2 ON o2.customer_id = o.customer_id WHERE o.customer_id <= 100
+- id: h-control-join-aggregated-payments
+  causes: []
+  a: SELECT SUM(o.amount) FROM orders o
+  b: SELECT SUM(o.amount) FROM orders o JOIN (SELECT order_id, SUM(amount) AS paid FROM payments GROUP BY order_id) p ON p.order_id = o.order_id
+- id: h-drop-subquery-join
+  causes: [join_drop]
+  a: SELECT SUM(o.amount) FROM orders o
+  b: SELECT SUM(o.amount) FROM orders o JOIN (SELECT customer_id FROM customers WHERE country = 'CA') c ON c.customer_id = o.customer_id
+- id: h-null-not-like
+  causes: [null_handling]
+  a: SELECT COUNT(*) FROM orders WHERE COALESCE(status, '') NOT LIKE 'cancel%'
+  b: SELECT COUNT(*) FROM orders WHERE status NOT LIKE 'cancel%'
+- id: h-null-is-not-null
+  causes: [filter]
+  a: SELECT SUM(amount) FROM orders
+  b: SELECT SUM(amount) FROM orders WHERE discount IS NOT NULL
+- id: h-null-case
+  causes: [null_handling]
+  a: SELECT SUM(CASE WHEN status = 'refunded' THEN 0 ELSE amount END) FROM orders
+  b: SELECT SUM(CASE WHEN status <> 'refunded' THEN amount END) FROM orders
+- id: h-time-at-time-zone
+  causes: [time_window]
+  a: SELECT SUM(amount) FROM orders WHERE created_at >= '2026-03-01' AND created_at < '2026-04-01'
+  b: SELECT SUM(amount) FROM orders WHERE (created_at AT TIME ZONE 'UTC' AT TIME ZONE 'America/Vancouver') >= '2026-03-01' AND (created_at AT TIME ZONE 'UTC' AT TIME ZONE 'America/Vancouver') < '2026-04-01'
+- id: h-time-extract
+  causes: [time_window]
+  a: SELECT SUM(amount) FROM orders WHERE EXTRACT(month FROM created_at) = 3
+  b: SELECT SUM(amount) FROM orders WHERE created_at >= '2026-03-01' AND created_at < '2026-03-31'
+- id: h-time-on-joined-table
+  causes: [time_window]
+  key: order_id
+  a: SELECT SUM(i.price * i.qty) FROM order_items i JOIN orders o ON o.order_id = i.order_id WHERE o.created_at < '2026-04-01'
+  b: SELECT SUM(i.price * i.qty) FROM order_items i JOIN orders o ON o.order_id = i.order_id WHERE o.created_at < '2026-03-31'
+- id: h-dup-group-by-dedup
+  causes: [duplicates]
+  a: SELECT SUM(d.amount) FROM (SELECT order_id, customer_id, status, amount, discount, shipping_fee, created_at, channel FROM orders_raw GROUP BY ALL) d
+  b: SELECT SUM(amount) FROM orders_raw
+- id: h-grain-customer-key
+  causes: [grain]
+  key: customer_id
+  a: SELECT COUNT(DISTINCT customer_id) FROM orders
+  b: SELECT COUNT(*) FROM orders
+- id: h-grain-items-shipping-filtered
+  causes: [grain]
+  a: SELECT SUM(shipping_fee) FROM orders WHERE channel = 'app'
+  b: SELECT SUM(i.shipping_fee) FROM order_items i JOIN orders o ON o.order_id = i.order_id WHERE o.channel = 'app'
+- id: h-multi-three
+  causes: [join_fanout, join_drop, time_window]
+  a: SELECT SUM(o.amount) FROM orders o WHERE o.created_at >= '2026-03-01' AND o.created_at < '2026-04-01'
+  b: SELECT SUM(o.amount) FROM orders o JOIN customers c ON c.customer_id = o.customer_id JOIN payments p ON p.order_id = o.order_id WHERE o.created_at >= '2026-03-01' AND o.created_at <= '2026-03-31'
+- id: h-multi-dup-null
+  causes: [duplicates, null_handling]
+  a: SELECT SUM(amount) FROM orders WHERE status IS DISTINCT FROM 'cancelled'
+  b: SELECT SUM(amount) FROM orders_raw WHERE status <> 'cancelled'
+- id: h-control-reordered-filters
+  causes: []
+  a: SELECT SUM(o.amount) FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE c.country = 'US' AND o.status = 'paid'
+  b: SELECT SUM(orders.amount) FROM customers JOIN orders ON orders.customer_id = customers.customer_id WHERE orders.status = 'paid' AND customers.country = 'US'
