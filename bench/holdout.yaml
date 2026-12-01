@@ -1,6 +1,6 @@
 # Held-out set. Written after the development set scored, with no code changes
 # in between, and run once. Shapes here are on purpose different from the
-# development set: filters inside CTEs, joins to subqueries, USING, LIKE, OR,
+# development set. Filters inside CTEs, joins to subqueries, USING, LIKE, OR,
 # CASE expressions, other keys, and three cause mixes.
 
 - id: h-filter-like
