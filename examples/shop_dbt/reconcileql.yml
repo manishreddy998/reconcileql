@@ -1,0 +1,14 @@
+# Key metrics that a pull request should not move by accident.
+manifest: target/manifest.json
+metrics:
+  - name: revenue
+    dbt_metric: revenue
+    threshold_pct: 0.5
+    money: true
+  - name: march_revenue
+    dbt_metric: march_revenue
+    threshold_pct: 0.5
+    money: true
+  - name: orders
+    sql: SELECT COUNT(DISTINCT order_id) FROM main.fct_orders
+    threshold_pct: 0
